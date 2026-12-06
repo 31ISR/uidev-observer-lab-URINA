@@ -1,133 +1,176 @@
-console.log("Скрипт подключен");
+console.log("Скрипт подключен")
 
-const animatedElements = document.querySelectorAll(".reveal, .slide-left, .slide-right, .scale-up, .stagger-item");
+const animatedElements = document.querySelectorAll(
+    ".animate-on-scroll, .slide-left, .slide-right, .scale-up, .fade-in, .stagger-item"
+)
 
-const observerOptions = {
+const options = {
     threshold: 0.15,
     rootMargin: "0px 0px -50px 0px"
-};
-
-const animationObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-
-        const element = entry.target;
-
-        if (element.classList.contains("stagger-item")) {
-            const parent = element.parenetElement;
-            const items = parent.querySelectorAll(".stagger-item");
-
-            items.forEach((item, index)=> {
-                setTimeout(()=> {
-                    item.classList.add("animate");
-                }, index * 200);
-            });
-        } else {
-            element.classList.add("animate");
-            observer.unobserve(element);
-        }
-
-    });
-}, observerOptions);
-
-animatedElements.forEach((element)=> {
-    animationObserver.observe(element);
-});
-
-const progressBar = document.querySelector(".scroll-progress");
-
-function updateScrollProgress() {
-    if (!progressBar) return;
-    const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = documentHeight > 0 ? (window.scrollY / documentHeight)*100 : 0;
-    progressBar.style.width = `${Math.min(progress, 100)}%`;
 }
 
-window.addEventListener("scroll", updateScrollProgress);
-window.addEventListener("resize", updateScrollProgress);
-updateScrollProgress();
+const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
 
-const header = document.querySelector("header");
-function updateHeader(){
-    if (!header) return;
-    if (window.scrollY > 100) {
-        header.style.background = "rgba(0, 0, 0, 0.9)";
-    } else {
-        header.style.background = "rgba(0, 0, 0, 0.5)";
+            const element = entry.target;
+
+            if (element.classList.contains("stagger-item")) {
+                const parent = element.parentElement;
+                const items = parent.querySelectorAll(".stagger-item");
+
+                items.forEach((item, index) => {
+                    setTimeout(() => {
+                        item.classList.add("animate");
+                    }, index * 200);
+
+                    observer.unobserve(item);
+                });
+
+            } else {
+                element.classList.add("animate");
+                observer.unobserve(element);
+            }
+        }
+    });
+}, options)
+
+
+animatedElements.forEach((element) => {
+    observer.observe(element);
+})
+
+
+const progressBar = document.querySelector(".scroll-progress")
+
+function updateProgress() {
+    if (progressBar) {
+        const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = (window.scrollY / documentHeight) * 100;
+
+        progressBar.style.width = progress + "%";
     }
-};
+}
 
-window.addEventListener("scroll", updateHeader);
-updateHeader();
+window.addEventListener("scroll", updateProgress)
+window.addEventListener("resize", updateProgress)
+updateProgress()
 
-// window.addEventListener("scroll", () => {
-//     if (window.scrollY > 250) {
-//         header.style.background = "rgba(20, 20, 60, 1)";
-//     } else {
-//         header.style.background = "rgba(20, 20, 60, 0.5)";
-//     }
-// });
+
+const header = document.querySelector("header")
+
+function changeHeader() {
+    if (header) {
+        if (window.scrollY > 100) {
+            header.style.background = "rgba(10, 10, 10, 1)";
+        } else {
+            header.style.background = "rgba(10, 10, 10, 0.9)";
+        }
+    }
+}
+
+window.addEventListener("scroll", changeHeader)
+changeHeader()
+
 
 const anchorLinks = document.querySelectorAll('a[href^="#"]');
 
 anchorLinks.forEach((link) => {
     link.addEventListener("click", (event) => {
-        const href = link.getAttribute("href");
+        const href = link.getAttribute("href")
 
-        const target = document.querySelector(href);
-        if (target) {
+        if (href.length > 1) {
+            const target = document.querySelector(href)
+
+            if (target) {
+                event.preventDefault()
+
+                if (header) {
+                    target.style.scrollMarginTop = header.offsetHeight + "px";
+                }
+
+                target.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                })
+            }
+        } else {
             event.preventDefault();
-            target.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        };
-    });
-});
+        }
+    })
+})
 
 const particlesContainer = document.querySelector(".particles");
 
 if (particlesContainer) {
-    for (let i=0; i<50; i++) {
+    for (let i = 0; i < 50; i++) {
         const particle = document.createElement("div");
-        particle.classList.add("particle");
-        particle.style.left = `${Math.random()*100}%`;
-        particle.style.animationDelay = `${Math.random()*5}s`;
-        particle.style.animationDuration = `${3+Math.random()*5}s`;
-        particlesContainer.appendChild(particle);
-    };
-};
 
-function countUp(element, target, duration = 2000) {
+        particle.classList.add("particle");
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.animationDelay = Math.random() * 5 + "s";
+        particle.style.animationDuration = (3 + Math.random() * 5) + "s";
+
+        particlesContainer.appendChild(particle);
+    }
+}
+
+function countUp(element, target, duration = 2000, suffix = "", decimals = 0) {
     let startTime = null;
+
     function updateCounter(timestamp) {
         if (startTime === null) {
             startTime = timestamp;
         }
+
         const elapsed = timestamp - startTime;
-        const progress = Math.min(elapsed/duration, 1);
-        const easedProgress = 1 - Math.pow(1 - progress, 3);
-        const current = Math.floor(target * easedProgress);
-        element.textContent = current.toLocaleString("ru-RU");
-        if (progress<1) {
+        const progress = Math.min(elapsed / duration, 1);
+        const current = target * progress;
+
+        element.textContent = current.toFixed(decimals) + suffix;
+
+        if (progress < 1) {
             requestAnimationFrame(updateCounter);
         } else {
-            element.textContent = target.toLocaleString("ru-RU");
-        };
-    };
+            element.textContent = target.toFixed(decimals) + suffix;
+        }
+    }
 
     requestAnimationFrame(updateCounter);
-};
+}
 
 const statsSection = document.querySelector(".stats");
+
 if (statsSection) {
-    const statsObserer = new IntersectionObserver((entries, observer)=>{
-        entries.forEach((entry)=>{
-            if (!entry.isIntersecting) return;
+    const statsObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                const counters = entry.target.querySelectorAll(".stat-number");
 
-            const counters = entry.target.querySelectorAll("[data-target]");
+                counters.forEach((counter) => {
+                    const text = counter.textContent.trim();
+                    const match = text.match(/^(\d+(?:\.\d+)?)(.*)$/);
 
-            counters
-        })
-    })
+                    if (match) {
+                        const target = parseFloat(match[1]);
+                        const suffix = match[2];
+
+                        let decimals = 0;
+
+                        if (match[1].includes(".")) {
+                            decimals = match[1].split(".")[1].length;
+                        }
+
+                        countUp(counter, target, 2000, suffix, decimals);
+                    }
+                })
+
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.4
+    });
+
+    statsObserver.observe(statsSection);
 }
